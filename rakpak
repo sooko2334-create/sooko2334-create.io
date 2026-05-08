@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ผัก... เจรักเธอ 🌹</title>
+<link href="https://fonts.googleapis.com/css2?family=Itim&family=Mitr:wght@300;400;500;600&family=Sriracha&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose:    #c8304e;
+    --rose-lt: #f0607a;
+    --blush:   #fde0e8;
+    --cream:   #fffaf8;
+    --deep:    #7a1028;
+    --text:    #4a1020;
+    --sage:    #8aaf88;
+    --mint:    #e8f5e4;
+    --white:   #ffffff;
+    --gold:    #d4a853;
+  }
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Itim', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── custom cursor ── */
+  #cursor {
+    position: fixed; width: 20px; height: 20px;
+    pointer-events: none; z-index: 99999;
+    transition: transform .1s;
+    font-size: 16px; margin-top: -8px; margin-left: -8px;
+  }
+  #cursor-trail { position: fixed; pointer-events: none; z-index: 99998; }
+
+  /* ── canvas bg ── */
+  #bgCanvas { position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.55; }
+
+  /* ── floating hearts bg ── */
+  .float-layer { position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+  .flt { position:absolute; opacity:0; animation: floatUp linear infinite; }
+  @keyframes floatUp {
+    0%   { opacity:0; transform: translateY(0) rotate(-5deg) scale(.7); }
+    10%  { opacity:.45; }
+    90%  { opacity:.1; }
+    100% { opacity:0; transform: translateY(-105vh) rotate(8deg) scale(1.1); }
+  }
+
+  /* ── pages ── */
+  .page {
+    display: none;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    padding: 1.8rem 1rem;
+    position: relative;
+    z-index: 10;
+    flex-direction: column;
+  }
+  .page.active { display: flex; }
+
+  /* ── card ── */
+  .card {
+    background: rgba(255,255,255,.96);
+    border-radius: 2.4rem;
+    padding: 2.4rem 2rem 2rem;
+    max-width: 430px;
+    width: 100%;
+    box-shadow:
+      0 2px 0 #f0b0c0 inset,
+      0 -2px 0 #f0b0c0 inset,
+      0 24px 60px rgba(200, 48, 78, .18),
+      0 4px 16px rgba(0,0,0,.06);
+    border: 1.5px solid #f5ccd8;
+    position: relative;
+    animation: cardIn .6s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes cardIn {
+    from { opacity:0; transform: translateY(32px) scale(.94); }
+    to   { opacity:1; transform: translateY(0) scale(1); }
+  }
+
+  /* ── kitty ── */
+  .kitty-wrap {
+    display: flex; justify-content: center;
+    margin-bottom: .8rem;
+    animation: kittyFloat 3s ease-in-out infinite;
+  }
+  @keyframes kittyFloat {
+    0%,100% { transform: translateY(0) rotate(-.5deg); }
+    50%      { transform: translateY(-9px) rotate(.5deg); }
+  }
+
+  /* ── typography ── */
+  h1 {
+    font-family: 'Sriracha', cursive;
+    font-size: 1.85rem;
+    color: var(--rose);
+    line-height: 1.35;
+    margin-bottom: .6rem;
+    text-shadow: 0 2px 8px rgba(200,48,78,.15);
+  }
+  .sub {
+    font-size: .75rem;
+    color: #c08090;
+    letter-spacing: .1em;
+    margin-bottom: .5rem;
+    font-style: italic;
+  }
+  p { font-size: .98rem; line-height: 1.9; color: #6a2038; margin-bottom: 1.2rem; font-family: 'Itim', sans-serif; }
+  .name { color: var(--rose); font-weight: 700; }
+
+  /* ── quote box ── */
+  .quote-box {
+    background: linear-gradient(135deg, #fff5f8, #fdeef3);
+    border-left: 3px solid var(--rose);
+    border-radius: 0 1.2rem 1.2rem 0;
+    padding: 1rem 1.2rem;
+    font-size: .93rem;
+    line-height: 2;
+    color: #5a1830;
+    margin-bottom: 1.3rem;
+    font-style: italic;
+    position: relative;
+  }
+  .quote-box::before {
+    content: '"';
+    position: absolute;
+    top: -8px; left: 12px;
+    font-family: 'Sriracha', cursive;
+    font-size: 2.5rem;
+    color: #f0b0c0;
+    line-height: 1;
+  }
+
+  /* ── reasons list ── */
+  .reasons { list-style: none; margin: .4rem 0 1.3rem; }
+  .reasons li {
+    padding: .55rem .8rem;
+    font-size: .93rem;
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    border-bottom: 1px solid #fde8f0;
+    line-height: 1.75;
+    transition: background .2s;
+    border-radius: .6rem;
+  }
+  .reasons li:hover { background: #fff0f4; }
+  .reasons li:last-child { border-bottom: none; }
+  .reasons li .icon { flex-shrink: 0; font-size: 1.1rem; }
+
+  /* ── promise items ── */
+  .promise-item {
+    background: linear-gradient(135deg, #fff8fa, #fef4f7);
+    border: 1.5px solid #f5d0dc;
+    border-radius: 1rem;
+    padding: .75rem 1rem;
+    margin: .4rem 0;
+    font-size: .92rem;
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    transition: transform .2s, box-shadow .2s;
+    cursor: default;
+  }
+  .promise-item:hover {
+    transform: translateX(4px);
+    box-shadow: 0 3px 12px rgba(200,48,78,.12);
+  }
+
+  /* ── buttons ── */
+  .btn-yes {
+    background: linear-gradient(135deg, var(--rose-lt), var(--rose));
+    color: white;
+    border: none;
+    border-radius: 999px;
+    padding: .85rem 2.2rem;
+    font-size: 1rem;
+    font-family: 'Itim', sans-serif;, 0 1px 0 rgba(255,255,255,.3) inset;
+    transition: transform .15s, box-shadow .15s;
+    margin: .35rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-yes::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,.2), transparent);
+    border-radius: inherit;
+  }
+  .btn-yes:hover { transform: scale(1.06) translateY(-1px); box-shadow: 0 6px 28px rgba(200,48,78,.45); }
+  .btn-yes:active { transform: scale(.96); }
+
+  .btn-no {
+    background: transparent;
+    color: #d0a0b0;
+    border: 1.5px solid #f0d0d8;
+    border-radius: 999px;
+    padding: .6rem 1.6rem;
+    font-size: .85rem;
+    font-family: 'Itim', sans-serif;
+    transition: all .15s;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem; }
+
+  /* ── progress dots ── */
+  .dots { display: flex; gap: .7rem; justify-content: center; margin-top: 1.5rem; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #f0d0d8;
+    transition: all .4s cubic-bezier(.34,1.56,.64,1);
+  }
+  .dot.done   { background: #f5a0b8; transform: scale(1.1); }
+  .dot.active { background: var(--rose); transform: scale(1.5); box-shadow: 0 0 8px rgba(200,48,78,.4); }
+
+  /* ── tag ── */
+  .tag {
+    display: inline-block;
+    background: #fff0f3;
+    color: var(--rose);
+    border: 1.5px solid #f5c0cc;
+    border-radius: 999px;
+    font-size: .72rem;
+    padding: .22rem .9rem;
+    margin-bottom: .8rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+  }
+
+  /* ── sparkles ── */
+  .sp {
+    position: absolute;
+    font-size: .9rem;
+    animation: spAnim 2.5s ease-in-out infinite;
+    pointer-events: none;
+    opacity: .7;
+  }
+  @keyframes spAnim {
+    0%,100% { transform: scale(1) rotate(0deg); opacity: .5; }
+    50%      { transform: scale(1.5) rotate(25deg); opacity: 1; }
+  }
+  .sp:nth-child(1) { top:14px; left:20px; animation-delay:0s; }
+  .sp:nth-child(2) { top:14px; right:62px; animation-delay:.5s; }
+  .sp:nth-child(3) { bottom:16px; left:20px; animation-delay:1s; }
+  .sp:nth-child(4) { bottom:16px; right:20px; animation-delay:1.5s; }
+
+  /* ── FINAL page ── */
+  #page-final {
+    background: linear-gradient(160deg, #fff0f5 0%, #fdfaff 50%, #f0fff8 100%);
+  }
+
+  #roseCanvas { position:fixed; inset:0; z-index:2; pointer-events:none; }
+
+  .final-card {
+    position: relative; z-index: 10;
+    background: rgba(255,255,255,.97);
+    border-radius: 2.4rem;
+    padding: 2rem 1.8rem;
+    max-width: 450px; width: 100%;
+    box-shadow: 0 30px 80px rgba(200,48,78,.2), 0 4px 0 #f5a0b8 inset;
+    border: 2px solid #f5d0dc;
+    animation: cardIn .7s cubic-bezier(.34,1.56,.64,1) both;
+  }
+
+  /* ── typewriter area ── */
+  #twBox {
+    background: linear-gradient(135deg, #fffcfa, #fff5f8);
+    border: 1.5px solid #f5d8e0;
+    border-radius: 1.4rem;
+    padding: 1.1rem 1.3rem;
+    font-size: .9rem;
+    line-height: 2;
+    color: #5a2038;
+    min-height: 4rem;
+    text-align: left;
+    margin: .6rem 0;
+    position: relative;
+  }
+  #twBox::before {
+    content: '💌';
+    position: absolute;
+    top: -14px; left: 16px;
+    font-size: 1.1rem;
+    animation: hbeat 1.4s ease-in-out infinite;
+  }
+
+  /* ── love counter ── */
+  .counter-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    background: var(--blush);
+    border-radius: 999px;
+    padding: .55rem 1.4rem;
+    margin: .5rem auto;
+    border: 1.5px solid #f0c8d4;
+    max-width: 300px;
+    font-size: .82rem;
+  }
+  .counter-pill .num {
+    font-family: 'Sriracha', cursive;
+    font-size: 1.3rem;
+    color: var(--rose);
+    font-weight: 700;
+  }
+
+  /* ── memory ── */
+  #memoryBox {
+    display: none;
+    background: linear-gradient(135deg, #fffaf4, #fff8f0);
+    border: 1.5px solid #f5dca0;
+    border-radius: 1.2rem;
+    padding: .85rem 1.1rem;
+    font-size: .87rem;
+    color: #7a4020;
+    line-height: 1.85;
+    text-align: left;
+    margin-top: .5rem;
+    animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes popIn {
+    from { opacity:0; transform: scale(.88) translateY(12px); }
+    to   { opacity:1; transform: scale(1) translateY(0); }
+  }
+
+  /* ── pinky ── */
+  #pinkyBox {
+    background: linear-gradient(135deg, #fdf5ff, #f5f0ff);
+    border: 1.5px solid #e0c8f0;
+    border-radius: 1.2rem;
+    padding: .85rem 1rem;
+    margin: .5rem 0;
+    text-align: center;
+  }
+
+  /* ── heart reveal ── */
+  #heartReveal {
+    background: linear-gradient(135deg, #fff2f5, #ffe8f0);
+    border: 2px solid #f5b8c8;
+    border-radius: 1.3rem;
+    padding: 1rem 1.2rem;
+    text-align: center;
+    margin: .5rem 0;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  #heartReveal:hover { transform: scale(1.02); box-shadow: 0 6px 24px rgba(200,48,78,.2); }
+  #heartReveal::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,.4), transparent);
+    border-radius: inherit;
+  }
+
+  /* ── reason-to-stay box ── */
+  #reasonBox {
+    display: none;
+    animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+    background: linear-gradient(135deg, #fff5f8, #fff0f8);
+    border: 1.5px solid #f5c0d0;
+    border-radius: 1.3rem;
+    padding: 1rem 1.2rem;
+    font-size: .9rem;
+    color: #5a1830;
+    line-height: 1.9;
+    text-align: left;
+    margin-top: .6rem;
+  }
+  .reason-title {
+    font-family: 'Sriracha', cursive;
+    color: var(--rose);
+    font-size: 1.05rem;
+    margin-bottom: .4rem;
+    display: block;
+  }
+
+  /* ── voice note visual ── */
+  .voice-note {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    background: #f5f5f5;
+    border-radius: 999px;
+    padding: .7rem 1.2rem;
+    margin: .6rem 0;
+    cursor: pointer;
+    border: 1.5px solid #e8e8e8;
+    transition: all .2s;
+  }
+  .voice-note:hover { background: #fff0f4; border-color: #f5c0cc; }
+  .voice-note .play-btn {
+    width: 36px; height: 36px;
+    background: var(--rose);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: .85rem;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(200,48,78,.3);
+    transition: transform .15s;
+  }
+  .voice-note:hover .play-btn { transform: scale(1.1); }
+  .waveform { display: flex; gap: 2.5px; align-items: center; height: 28px; }
+  .wave-bar {
+    width: 3px;
+    background: #d0d0d0;
+    border-radius: 2px;
+    transition: background .3s;
+  }
+  .voice-note.playing .wave-bar { background: var(--rose); }
+  .voice-note.playing .wave-bar:nth-child(odd)  { animation: waveAnim .5s ease-in-out infinite alternate; }
+  .voice-note.playing .wave-bar:nth-child(even) { animation: waveAnim .5s ease-in-out infinite alternate-reverse; }
+  @keyframes waveAnim {
+    from { transform: scaleY(1); }
+    to   { transform: scaleY(2.5); }
+  }
+
+  /* photo placeholder */
+  .photo-pill {
+    background: linear-gradient(135deg, #fff5f8, #fdeef5);
+    border: 2px dashed #f0b8c8;
+    border-radius: 1.2rem;
+    padding: .8rem 1rem;
+    text-align: center;
+    font-size: .85rem;
+    color: #c08098;
+    margin: .5rem 0;
+  }
+
+  @keyframes hbeat { 0%,100% { transform:scale(1); } 14% { transform:scale(1.45); } 28% { transform:scale(1); } 42% { transform:scale(1.2); } 70% { transform:scale(1); } }
+  @keyframes blink { 50% { opacity:0; } }
+  @keyframes fall  { to { transform:translateY(110vh) rotate(720deg); opacity:0; } }
+  @keyframes burst { to { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))); opacity:0; font-size:7px; } }
+  @keyframes trailFade { 0% { opacity:.8; transform:scale(1); } 100% { opacity:0; transform:scale(.2) translateY(-20px); } }
+
+  .trail-em { position:fixed; pointer-events:none; z-index:99997; animation: trailFade .6s ease-out forwards; }
+</style>
+</head>
+<body>
+
+<div id="cursor">🌸</div>
+<canvas id="bgCanvas"></canvas>
+<div class="float-layer" id="floatLayer"></div>
+
+<!-- ══════════ PAGE 1 ══════════ -->
+<div class="page active" id="page-1">
+  <div class="card">
+    <span class="sp">✦</span><span class="sp">✦</span><span class="sp">✦</span><span class="sp">✦</span>
+    <div class="kitty-wrap">
+      <!-- sad kitty with tear -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130" width="110">
+        <polygon points="18,38 30,8 45,38" fill="white" stroke="#f5c0c8" stroke-width="2"/>
+        <polygon points="22,36 30,14 42,36" fill="#ffd8e0"/>
+        <polygon points="75,38 90,8 102,38" fill="white" stroke="#f5c0c8" stroke-width="2"/>
+        <polygon points="78,36 90,14 98,36" fill="#ffd8e0"/>
+        <ellipse cx="60" cy="72" rx="44" ry="42" fill="white" stroke="#f5c0c8" stroke-width="1.8"/>
+        <!-- bow left -->
+        <ellipse cx="29" cy="13" rx="9" ry="5.5" fill="#e84060"/>
+        <ellipse cx="20" cy="11" rx="7" ry="4" fill="#f87090"/>
+        <ellipse cx="38" cy="11" rx="7" ry="4" fill="#f87090"/>
+        <circle cx="29" cy="13" r="4" fill="#c02840"/>
+        <!-- sad eyes -->
+        <path d="M44,65 Q48,61 52,65" fill="none" stroke="#5a1a28" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M68,65 Q72,61 76,65" fill="none" stroke="#5a1a28" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- nose -->
+        <ellipse cx="60" cy="74" rx="3.5" ry="2.5" fill="#ffaa88"/>
+        <!-- whiskers -->
+        <line x1="18" y1="74" x2="45" y2="76" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="18" y1="80" x2="45" y2="79" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="75" y1="76" x2="102" y2="74" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="75" y1="79" x2="102" y2="80" stroke="#ddd" stroke-width="1.2"/>
+        <!-- tears -->
+        <ellipse cx="44" cy="72" rx="3" ry="4.5" fill="#aaddff" opacity=".7"/>
+        <path d="M44,76 Q42,83 44,85 Q46,83 44,76" fill="#aaddff" opacity=".85"/>
+        <ellipse cx="76" cy="72" rx="3" ry="4.5" fill="#aaddff" opacity=".55"/>
+        <path d="M76,76 Q74,82 76,84 Q78,82 76,76" fill="#aaddff" opacity=".65"/>
+      </svg>
+    </div>
+    <div class="sub">🎀 จากเจ ถึงผัก — เค้าขอโอกาสแค่นี้</div>
+    <h1>อ่านทั้งหมดก่อนได้มั้ย?</h1>
+    <p>
+      <span class="name">ผัก</span>… เค้าไม่รู้จะเริ่มยังไงดี<br>
+      แต่เค้ารู้แค่ว่า ถ้าไม่พูดออกไป<br>
+      เค้าจะเสียใจไปตลอดชีวิต<br><br>
+      ขอแค่อ่านถึงหน้าสุดท้ายได้มั้ย?<br>
+      เค้าใส่ทุกอย่างที่รู้สึกไว้ในนี้แล้ว
+    </p>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="goPage(2)">โอเค เค้าจะอ่านให้ 👁️</button>
+      <button class="btn-no" onmouseenter="runAway(this)" ontouchstart="runAway(this)">ไม่อยากอ่าน</button>
+    </div>
+  </div>
+  <div class="dots">
+    <div class="dot active"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE 2 ══════════ -->
+<div class="page" id="page-2">
+  <div class="card">
+    <span class="sp">✦</span><span class="sp">✦</span><span class="sp">✦</span><span class="sp">✦</span>
+    <div class="kitty-wrap">
+      <!-- shy/sorry kitty -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130" width="110">
+        <polygon points="18,38 30,8 45,38" fill="white" stroke="#f5c0c8" stroke-width="2"/>
+        <polygon points="22,36 30,14 42,36" fill="#ffd8e0"/>
+        <polygon points="75,38 90,8 102,38" fill="white" stroke="#f5c0c8" stroke-width="2"/>
+        <polygon points="78,36 90,14 98,36" fill="#ffd8e0"/>
+        <ellipse cx="60" cy="72" rx="44" ry="42" fill="white" stroke="#f5c0c8" stroke-width="1.8"/>
+        <ellipse cx="91" cy="13" rx="9" ry="5.5" fill="#e84060"/>
+        <ellipse cx="82" cy="11" rx="7" ry="4" fill="#f87090"/>
+        <ellipse cx="100" cy="11" rx="7" ry="4" fill="#f87090"/>
+        <circle cx="91" cy="13" r="4" fill="#c02840"/>
+        <!-- big blush -->
+        <ellipse cx="42" cy="79" rx="11" ry="6" fill="#ffb0c0" opacity=".55"/>
+        <ellipse cx="78" cy="79" rx="11" ry="6" fill="#ffb0c0" opacity=".55"/>
+        <!-- dot eyes looking down -->
+        <circle cx="48" cy="68" r="4" fill="#5a1a28"/>
+        <circle cx="72" cy="68" r="4" fill="#5a1a28"/>
+        <circle cx="49.5" cy="66.5" r="1.5" fill="white"/>
+        <circle cx="73.5" cy="66.5" r="1.5" fill="white"/>
+        <!-- downturned mouth -->
+        <path d="M54,81 Q60,78 66,81" fill="none" stroke="#c08090" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="60" cy="75" rx="3" ry="2" fill="#ffaa88"/>
+        <line x1="18" y1="74" x2="45" y2="76" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="18" y1="80" x2="45" y2="79" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="75" y1="76" x2="102" y2="74" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="75" y1="79" x2="102" y2="80" stroke="#ddd" stroke-width="1.2"/>
+      </svg>
+    </div>
+    <div class="tag">⚠️ ไม่แก้ตัว ไม่โกหก</div>
+    <h1>เจขอสารภาพตรง ๆ</h1>
+    <div class="quote-box">
+      <span class="name">ผัก</span> เค้าทำเธอเจ็บสองครั้ง<br>
+      และเค้ารู้ดีว่ามันเจ็บแค่ไหน<br>
+      ไม่มีข้อแก้ตัวแม้แต่คำเดียว<br><br>
+      เค้าทำผิด และนั่นคือสิ่งที่เค้า<br>
+      ต้องแบกรับไปตลอดชีวิต
+    </div>
+
+    <!-- "voice note" visual (decorative) -->
+    <div class="voice-note" id="voiceNote" onclick="toggleVoice(this)">
+      <div class="play-btn" id="playBtn">▶</div>
+      <div>
+        <div style="font-size:.75rem;color:#a08090;margin-bottom:.3rem;">🎙 ข้อความเสียงจากเจ</div>
+        <div class="waveform" id="waveform">
+          <!-- bars generated by JS -->
+        </div>
+      </div>
+      <div style="font-size:.75rem;color:#c0a0a8;margin-left:auto;">0:42</div>
+    </div>
+    <p id="voiceText" style="display:none;font-size:.86rem;color:#7a3050;background:#fff5f8;border-radius:1rem;padding:.8rem 1rem;border:1.5px solid #f5c8d4;line-height:1.9;font-style:italic;">"ผัก… ฟังอยู่มั้ย เค้าอยากให้รู้ว่า ทุกวันที่ผ่านไปโดยไม่มีผัก มันหนักมาก เค้านึกถึงผักตลอด และเค้าก็รู้ว่าตัวเองไม่มีสิทธิ์ แต่ขอให้รู้ว่า ผักคือคนที่เค้าเลือกเสมอ ถ้าผักให้โอกาส เค้าจะพิสูจน์ให้เห็นทุกวัน"</p>
+
+    <div class="btn-row">
+      <button class="btn-yes" onclick="goPage(3)">เปลี่ยนยังไงบ้าง →</button>
+      <button class="btn-no" onmouseenter="runAway(this)" ontouchstart="runAway(this)">ไม่เชื่อหรอก</button>
+    </div>
+  </div>
+  <div class="dots">
+    <div class="dot done"></div><div class="dot active"></div>
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE 3 ══════════ -->
+<div class="page" id="page-3">
+  <div class="card">
+    <span class="sp">✦</span><span class="sp">✦</span><span class="sp">✦</span><span class="sp">✦</span>
+    <div class="kitty-wrap">
+      <!-- thinking kitty -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130" width="110">
+        <polygon points="18,38 30,8 45,38" fill="white" stroke="#f5c0c8" stroke-width="2"/>
+        <polygon points="22,36 30,14 42,36" fill="#ffd8e0"/>
+        <polygon points="75,38 90,8 102,38" fill="white" stroke="#f5c0c8" stroke-width="2"/>
+        <polygon points="78,36 90,14 98,36" fill="#ffd8e0"/>
+        <ellipse cx="60" cy="72" rx="44" ry="42" fill="white" stroke="#f5c0c8" stroke-width="1.8"/>
+        <ellipse cx="91" cy="13" rx="9" ry="5.5" fill="#e84060"/>
+        <ellipse cx="82" cy="11" rx="7" ry="4" fill="#f87090"/>
+        <ellipse cx="100" cy="11" rx="7" ry="4" fill="#f87090"/>
+        <circle cx="91" cy="13" r="4" fill="#c02840"/>
+        <!-- one squint, one thinking -->
+        <path d="M43,65 Q48,61 53,65" fill="none" stroke="#5a1a28" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="72" cy="66" r="4" fill="#5a1a28"/>
+        <circle cx="74" cy="64" r="1.5" fill="white"/>
+        <ellipse cx="60" cy="75" rx="3.5" ry="2.5" fill="#ffaa88"/>
+        <!-- thought bubble -->
+        <circle cx="94" cy="47" r="2.8" fill="#ffd8e8" stroke="#f5c0c8" stroke-width=".8"/>
+        <circle cx="100" cy="37" r="4.5" fill="#ffd8e8" stroke="#f5c0c8" stroke-width=".8"/>
+        <circle cx="108" cy="26" r="7.5" fill="#ffd8e8" stroke="#f5c0c8" stroke-width="1"/>
+        <text x="104" y="29" font-size="8" fill="#c02840" font-family="serif">♡</text>
+        <line x1="18" y1="74" x2="45" y2="76" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="18" y1="80" x2="45" y2="79" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="75" y1="76" x2="102" y2="74" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="75" y1="79" x2="102" y2="80" stroke="#ddd" stroke-width="1.2"/>
+      </svg>
+    </div>
+    <h1>สิ่งที่เจเข้าใจแล้ว</h1>
+    <p style="font-size:.9rem;margin-bottom:.8rem;">หลังจากเสียผักไป ทุกอย่างมันสอนเค้า…</p>
+    <ul class="reasons">
+      <li><span class="icon">💔</span>ความรู้สึกของผักสำคัญกว่าทุกสิ่ง เค้าเอาตัวเองเป็นศูนย์กลางมากเกินไป คิดว่ายังไงผักก็ไม่ทิ้ง — เค้าผิดมากเลย</li>
+      <li><span class="icon">🔒</span>ความไว้ใจที่ผักมอบให้ คือของขวัญที่ล้ำค่าที่สุด เค้าไม่เคยรักษามันไว้เลย แล้วเค้าก็รู้สึกผิดกับมันทุกวัน</li>
+      <li><span class="icon">🧠</span>เค้าต้องแก้ไขปัญหาข้างในตัวเองก่อน ก่อนจะมีสิทธิ์อยู่ข้าง ๆ ใครได้อย่างถูกต้อง — และเค้าทำมันอยู่จริง ๆ</li>
+      <li><span class="icon">🌧️</span>ทุกวินาทีที่ไม่มีผัก เค้ารู้สึกมันชัดเจนมาก ความเงียบมันหนักกว่าที่คิด</li>
+      <li><span class="icon">🕊️</span>ผักสมควรได้รับสิ่งที่ดีที่สุด และเค้าอยากเป็นคนนั้น — ไม่ใช่แค่พูด แต่พิสูจน์ทุกวัน</li>
+    </ul>
+
+    <!-- things that changed -->
+    <div style="background:#f0fff5;border:1.5px solid #b8e8c8;border-radius:1.1rem;padding:.75rem 1rem;font-size:.85rem;color:#1a4830;line-height:1.8;margin-bottom:1rem;">
+      <div style="font-weight:700;color:#2a7040;margin-bottom:.3rem;font-size:.88rem;">✅ สิ่งที่เค้าทำจริง ๆ ตอนนี้</div>
+      เค้าได้คุยกับคนที่ไว้ใจเพื่อทำความเข้าใจตัวเอง<br>
+      เค้าเลิกนิสัยที่ทำให้ผักเจ็บแล้ว<br>
+      เค้าเขียนสิ่งที่อยากบอกผักทุกคืน
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-yes" onclick="goPage(4)">เจสัญญาอะไรได้บ้าง? →</button>
+      <button class="btn-no" onmouseenter="runAway(this)" ontouchstart="runAway(this)">ก็แค่คำพูด</button>
+    </div>
+  </div>
+  <div class="dots">
+    <div class="dot done"></div><div class="dot done"></div>
+    <div class="dot active"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE 4 ══════════ -->
+<div class="page" id="page-4">
+  <div class="card">
+    <span class="sp">✦</span><span class="sp">✦</span><span class="sp">✦</span><span class="sp">✦</span>
+    <div class="kitty-wrap">
+      <!-- hopeful kitty -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130" width="110">
+        <polygon points="18,38 30,8 45,38" fill="white" stroke="#f5c0c8" stroke-width="2"/>
+        <polygon points="22,36 30,14 42,36" fill="#ffd8e0"/>
+        <polygon points="75,38 90,8 102,38" fill="white" stroke="#f5c0c8" stroke-width="2"/>
+        <polygon points="78,36 90,14 98,36" fill="#ffd8e0"/>
+        <ellipse cx="60" cy="72" rx="44" ry="42" fill="white" stroke="#f5c0c8" stroke-width="1.8"/>
+        <ellipse cx="91" cy="13" rx="9" ry="5.5" fill="#e84060"/>
+        <ellipse cx="82" cy="11" rx="7" ry="4" fill="#f87090"/>
+        <ellipse cx="100" cy="11" rx="7" ry="4" fill="#f87090"/>
+        <circle cx="91" cy="13" r="4" fill="#c02840"/>
+        <!-- hopeful arched eyes -->
+        <path d="M44,68 Q48,73 52,68" fill="none" stroke="#5a1a28" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M68,68 Q72,73 76,68" fill="none" stroke="#5a1a28" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="42" cy="79" rx="9" ry="5" fill="#ffb0c0" opacity=".4"/>
+        <ellipse cx="78" cy="79" rx="9" ry="5" fill="#ffb0c0" opacity=".4"/>
+        <ellipse cx="60" cy="76" rx="3.5" ry="2.5" fill="#ffaa88"/>
+        <text x="12" y="57" font-size="9" fill="#e84060" opacity=".8">♡</text>
+        <text x="94" y="55" font-size="9" fill="#e84060" opacity=".8">♡</text>
+        <line x1="18" y1="74" x2="45" y2="76" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="18" y1="80" x2="45" y2="79" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="75" y1="76" x2="102" y2="74" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="75" y1="79" x2="102" y2="80" stroke="#ddd" stroke-width="1.2"/>
+      </svg>
+    </div>
+    <h1>สัญญาที่เค้าจะรักษา</h1>
+    <p style="font-size:.92rem;margin-bottom:.9rem;">ถ้า<span class="name">ผัก</span>ให้โอกาส<span class="name">เจ</span>อีกครั้ง…</p>
+
+    <div class="promise-item">🚫 จะไม่ทำให้เจ็บซ้ำ ไม่มีครั้งที่สาม สัญญา</div>
+    <div class="promise-item">🔓 จะโปร่งใสทุกอย่าง ไม่มีความลับ ไม่มีการซ่อน</div>
+    <div class="promise-item">🧠 จะแก้ปัญหาข้างในตัวเองต่อเนื่อง</div>
+    <div class="promise-item">🫀 จะรักษาความไว้ใจราวกับชีวิต</div>
+    <div class="promise-item">📌 จะเลือกผักทุกวัน วันที่ดี วันที่แย่ ทุกวัน</div>
+    <div class="promise-item">🌙 จะเช็คอินความรู้สึกผักทุกวัน ไม่ปล่อยให้เธอรู้สึกโดดเดี่ยว</div>
+
+    <div style="background:#fff8f5;border:1.5px solid #f5d8c0;border-radius:1.1rem;padding:.8rem 1rem;margin:.8rem 0 1rem;font-size:.86rem;color:#7a3820;line-height:1.9;text-align:left;">
+      <div style="font-weight:700;color:#b04010;margin-bottom:.3rem;">📝 เค้ารู้ว่า...</div>
+      ผักมีสิทธิ์ทุกอย่างที่จะไม่ให้โอกาส<br>
+      และเค้าจะยอมรับคำตอบนั้นด้วยความเคารพ<br>
+      แต่ถ้าในใจผักยังมีประกายเล็ก ๆ เหลืออยู่บ้าง…<br>
+      เค้าขอแค่โอกาสนั้น — เค้าจะไม่ทำให้เสียดาย
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-yes" onclick="goPage(5)">เค้าอยากรู้ว่าเจรักผักแค่ไหน →</button>
+      <button class="btn-no" onmouseenter="runAway(this)" ontouchstart="runAway(this)">ขอเวลาคิด</button>
+    </div>
+  </div>
+  <div class="dots">
+    <div class="dot done"></div><div class="dot done"></div>
+    <div class="dot done"></div><div class="dot active"></div><div class="dot"></div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE 5 — WHY I LOVE YOU ══════════ -->
+<div class="page" id="page-5">
+  <div class="card">
+    <span class="sp">✦</span><span class="sp">✦</span><span class="sp">✦</span><span class="sp">✦</span>
+    <div class="kitty-wrap">
+      <!-- sweet happy kitty -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130" width="110">
+        <polygon points="18,38 30,8 45,38" fill="white" stroke="#f5c0c8" stroke-width="2"/>
+        <polygon points="22,36 30,14 42,36" fill="#ffd8e0"/>
+        <polygon points="75,38 90,8 102,38" fill="white" stroke="#f5c0c8" stroke-width="2"/>
+        <polygon points="78,36 90,14 98,36" fill="#ffd8e0"/>
+        <ellipse cx="60" cy="72" rx="44" ry="42" fill="white" stroke="#f5c0c8" stroke-width="1.8"/>
+        <!-- big bow -->
+        <ellipse cx="91" cy="11" rx="11" ry="7" fill="#e84060"/>
+        <ellipse cx="80" cy="9" rx="8" ry="5" fill="#f87090"/>
+        <ellipse cx="102" cy="9" rx="8" ry="5" fill="#f87090"/>
+        <circle cx="91" cy="11" r="5" fill="#c02840"/>
+        <!-- happy arc eyes -->
+        <path d="M43,67 Q48,74 53,67" fill="none" stroke="#5a1a28" stroke-width="3" stroke-linecap="round"/>
+        <path d="M67,67 Q72,74 77,67" fill="none" stroke="#5a1a28" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="40" cy="79" rx="10" ry="6" fill="#ffb0c0" opacity=".55"/>
+        <ellipse cx="80" cy="79" rx="10" ry="6" fill="#ffb0c0" opacity=".55"/>
+        <ellipse cx="60" cy="76" rx="3.5" ry="2.5" fill="#ffaa88"/>
+        <text x="8" y="52" font-size="10" fill="#e84060">♡</text>
+        <text x="96" y="48" font-size="10" fill="#e84060">♡</text>
+        <text x="50" y="28" font-size="9" fill="#f87090">♡</text>
+        <line x1="16" y1="74" x2="44" y2="76" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="16" y1="80" x2="44" y2="79" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="76" y1="76" x2="104" y2="74" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="76" y1="79" x2="104" y2="80" stroke="#ddd" stroke-width="1.2"/>
+      </svg>
+    </div>
+
+    <h1>ทำไมเค้าถึงรักผัก</h1>
+    <p style="font-size:.9rem;margin-bottom:.8rem;">เค้าอยากให้ผักรู้ว่า ที่เค้ารักผักเพราะ…</p>
+
+    <!-- clickable reveal cards -->
+    <div id="loveCards">
+      <div class="love-card" onclick="revealLove(this)" style="cursor:pointer;background:linear-gradient(135deg,#fff5f8,#fdeef3);border:2px solid #f5c0cc;border-radius:1.2rem;padding:.85rem 1.1rem;margin:.4rem 0;display:flex;align-items:center;gap:.8rem;transition:all .2s;">
+        <span style="font-size:1.3rem;flex-shrink:0;">🌸</span>
+        <span class="card-front" style="font-size:.9rem;color:#c04060;">แตะเพื่อเปิด ♡</span>
+        <span class="card-back" style="display:none;font-size:.88rem;color:#5a1830;line-height:1.8;">เวลาผักหัวเราะ มันทำให้โลกทั้งใบสว่างขึ้นจริง ๆ เค้าไม่รู้ว่าผักรู้รึเปล่า แต่นั่นคือหนึ่งในภาพที่สวยที่สุดที่เค้าเคยเห็น</span>
+      </div>
+      <div class="love-card" onclick="revealLove(this)" style="cursor:pointer;background:linear-gradient(135deg,#fff8f5,#fef4ee);border:2px solid #f5d0b8;border-radius:1.2rem;padding:.85rem 1.1rem;margin:.4rem 0;display:flex;align-items:center;gap:.8rem;transition:all .2s;">
+        <span style="font-size:1.3rem;flex-shrink:0;">💫</span>
+        <span class="card-front" style="font-size:.9rem;color:#c04060;">แตะเพื่อเปิด ♡</span>
+        <span class="card-back" style="display:none;font-size:.88rem;color:#5a1830;line-height:1.8;">ผักมีหัวใจที่อ่อนโยนมาก เค้ารู้ว่าผักแคร์คนอื่นเสมอ แม้จะเหนื่อยขนาดไหนก็ตาม นั่นทำให้เค้าอยากปกป้องผักยิ่งขึ้น</span>
+      </div>
+      <div class="love-card" onclick="revealLove(this)" style="cursor:pointer;background:linear-gradient(135deg,#f5fffe,#eefaf8);border:2px solid #b8e8d0;border-radius:1.2rem;padding:.85rem 1.1rem;margin:.4rem 0;display:flex;align-items:center;gap:.8rem;transition:all .2s;">
+        <span style="font-size:1.3rem;flex-shrink:0;">🌙</span>
+        <span class="card-front" style="font-size:.9rem;color:#c04060;">แตะเพื่อเปิด ♡</span>
+        <span class="card-back" style="display:none;font-size:.88rem;color:#5a1830;line-height:1.8;">ตอนนอนคุยกัน ตอนที่ผักพูดเรื่องเล็ก ๆ ที่ผักชอบ เค้ารู้สึกว่าได้เห็นตัวตนจริง ๆ ของผัก และเค้าก็รักทุกส่วนของมัน</span>
+      </div>
+      <div class="love-card" onclick="revealLove(this)" style="cursor:pointer;background:linear-gradient(135deg,#f8f5ff,#f0eeff);border:2px solid #d0c0f0;border-radius:1.2rem;padding:.85rem 1.1rem;margin:.4rem 0;display:flex;align-items:center;gap:.8rem;transition:all .2s;">
+        <span style="font-size:1.3rem;flex-shrink:0;">🎮</span>
+        <span class="card-front" style="font-size:.9rem;color:#c04060;">แตะเพื่อเปิด ♡</span>
+        <span class="card-back" style="display:none;font-size:.88rem;color:#5a1830;line-height:1.8;">ตอนเล่นเกมด้วยกัน ผักสนุกมากและมันแพร่มาถึงเค้าด้วย ความสุขของผักคือความสุขของเค้าจริง ๆ</span>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:1rem;">
+      <button class="btn-yes" onclick="goFinal()">เค้าอยากให้เจรู้ว่าเค้ารู้สึกยังไง 💕</button>
+      <button class="btn-no" onmouseenter="runAway(this)" ontouchstart="runAway(this)">ยังไม่แน่ใจ</button>
+    </div>
+  </div>
+  <div class="dots">
+    <div class="dot done"></div><div class="dot done"></div>
+    <div class="dot done"></div><div class="dot done"></div><div class="dot active"></div>
+  </div>
+</div>
+
+<!-- ══════════ FINAL ══════════ -->
+<canvas id="roseCanvas" style="position:fixed;inset:0;z-index:2;pointer-events:none;"></canvas>
+
+<div class="page" id="page-final" style="background:linear-gradient(160deg,#fff0f5 0%,#fdfaff 50%,#f0fff8 100%);padding:1.2rem;">
+  <div class="final-card">
+    <span class="sp">✦</span><span class="sp">✦</span><span class="sp">✦</span><span class="sp">✦</span>
+
+    <!-- rose bouquet -->
+    <div style="display:flex;justify-content:center;gap:0;margin-bottom:-.4rem;position:relative;z-index:2;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80" width="56" style="transform:rotate(-20deg) translateY(8px)">
+        <path d="M30,56 Q28,40 30,26" stroke="#7aaf60" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M30,42 Q22,37 18,30" stroke="#7aaf60" stroke-width="1.6" fill="none"/>
+        <ellipse cx="17" cy="28" rx="5.5" ry="3" fill="#90c870" transform="rotate(-30,17,28)"/>
+        <circle cx="30" cy="22" r="9" fill="#fff5f5" stroke="#f0d0d0" stroke-width="1"/>
+        <path d="M30,13 Q36,17 37,23 Q33,19 30,21 Q27,19 23,23 Q24,17 30,13Z" fill="white" stroke="#e8c8c8" stroke-width=".8"/>
+        <path d="M23,23 Q21,28 24,31 Q27,27 30,29 Q33,27 36,31 Q39,28 37,23" fill="white" stroke="#e8c8c8" stroke-width=".8"/>
+        <circle cx="30" cy="26" r="3.5" fill="#f0e8e0"/>
+      </svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 90" width="72" style="filter:drop-shadow(0 4px 12px rgba(200,80,100,.2))">
+        <path d="M35,66 Q33,46 35,28" stroke="#5a9e48" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M35,50 Q24,43 19,35" stroke="#5a9e48" stroke-width="1.8" fill="none"/>
+        <ellipse cx="17" cy="33" rx="7.5" ry="3.5" fill="#80c068" transform="rotate(-25,17,33)"/>
+        <path d="M35,48 Q47,43 52,37" stroke="#5a9e48" stroke-width="1.8" fill="none"/>
+        <ellipse cx="54" cy="35" rx="7.5" ry="3.5" fill="#80c068" transform="rotate(25,54,35)"/>
+        <!-- red rose center -->
+        <circle cx="35" cy="24" r="13" fill="#d03050" stroke="#b02040" stroke-width="1"/>
+        <path d="M35,11 Q43,15 45,24 Q40,18 35,22 Q30,18 25,24 Q27,15 35,11Z" fill="#e84060" stroke="#c02840" stroke-width=".8"/>
+        <path d="M25,24 Q20,32 24,37 Q29,31 35,34 Q41,31 46,37 Q50,32 45,24" fill="#e84060" stroke="#c02840" stroke-width=".8"/>
+        <path d="M24,37 Q22,43 27,45 Q32,40 35,43 Q38,40 43,45 Q48,43 46,37" fill="#d03050" stroke="#c02840" stroke-width=".8"/>
+        <circle cx="35" cy="30" r="5.5" fill="#b02038"/>
+        <circle cx="35" cy="30" r="2.5" fill="#8a1828"/>
+      </svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80" width="56" style="transform:rotate(20deg) translateY(8px)">
+        <path d="M30,56 Q32,40 30,26" stroke="#7aaf60" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M30,42 Q38,37 42,30" stroke="#7aaf60" stroke-width="1.6" fill="none"/>
+        <ellipse cx="43" cy="28" rx="5.5" ry="3" fill="#90c870" transform="rotate(30,43,28)"/>
+        <circle cx="30" cy="22" r="9" fill="#fff5f5" stroke="#f0d0d0" stroke-width="1"/>
+        <path d="M30,13 Q36,17 37,23 Q33,19 30,21 Q27,19 23,23 Q24,17 30,13Z" fill="white" stroke="#e8c8c8" stroke-width=".8"/>
+        <path d="M23,23 Q21,28 24,31 Q27,27 30,29 Q33,27 36,31 Q39,28 37,23" fill="white" stroke="#e8c8c8" stroke-width=".8"/>
+        <circle cx="30" cy="26" r="3.5" fill="#f0e8e0"/>
+      </svg>
+    </div>
+
+    <!-- happy kitty -->
+    <div id="kittyFinal" class="kitty-wrap" style="cursor:pointer;margin-top:-.2rem;" title="แตะเพื่อรับความรัก 💕" onclick="kittyClick(event)">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130" width="105">
+        <polygon points="18,38 30,8 45,38" fill="white" stroke="#f5c0c8" stroke-width="2"/>
+        <polygon points="22,36 30,14 42,36" fill="#ffd8e0"/>
+        <polygon points="75,38 90,8 102,38" fill="white" stroke="#f5c0c8" stroke-width="2"/>
+        <polygon points="78,36 90,14 98,36" fill="#ffd8e0"/>
+        <ellipse cx="60" cy="72" rx="44" ry="42" fill="white" stroke="#f5c0c8" stroke-width="1.8"/>
+        <ellipse cx="91" cy="11" rx="12" ry="7.5" fill="#e84060"/>
+        <ellipse cx="79" cy="9" rx="9" ry="5.5" fill="#f87090"/>
+        <ellipse cx="103" cy="9" rx="9" ry="5.5" fill="#f87090"/>
+        <circle cx="91" cy="11" r="5.5" fill="#c02840"/>
+        <path d="M43,67 Q48,75 53,67" fill="none" stroke="#5a1a28" stroke-width="3" stroke-linecap="round"/>
+        <path d="M67,67 Q72,75 77,67" fill="none" stroke="#5a1a28" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="39" cy="80" rx="11" ry="6.5" fill="#ffb0c0" opacity=".6"/>
+        <ellipse cx="81" cy="80" rx="11" ry="6.5" fill="#ffb0c0" opacity=".6"/>
+        <ellipse cx="60" cy="77" rx="3.5" ry="2.5" fill="#ffaa88"/>
+        <text x="6" y="52" font-size="12" fill="#e84060">♡</text>
+        <text x="97" y="48" font-size="12" fill="#e84060">♡</text>
+        <text x="50" y="27" font-size="10" fill="#f87090">♡</text>
+        <line x1="16" y1="74" x2="44" y2="76" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="16" y1="80" x2="44" y2="79" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="76" y1="76" x2="104" y2="74" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="76" y1="79" x2="104" y2="80" stroke="#ddd" stroke-width="1.2"/>
+      </svg>
+    </div>
+    <p style="font-size:.68rem;color:#f5a0b8;margin-top:-.3rem;margin-bottom:.4rem;letter-spacing:.05em;">✿ แตะที่คิตตี้เพื่อรับความรัก ✿</p>
+
+    <h1 style="font-size:1.9rem;margin-bottom:.2rem;">ขอบคุณ <span class="name">ผัก</span> 🌹</h1>
+    <div style="font-size:1.1rem;letter-spacing:3px;margin-bottom:.6rem;color:var(--rose);">🌹 🤍 🌹</div>
+
+    <!-- typewriter -->
+    <div id="twBox">
+      <span id="typewriter"></span><span id="twCursor" style="animation:blink .7s step-end infinite;color:var(--rose);">|</span>
+    </div>
+
+    <!-- flower meaning -->
+    <div style="background:linear-gradient(135deg,#f5fff8,#eefaf4);border:1.5px solid #a8d8b8;border-radius:1.2rem;padding:.8rem 1rem;margin:.5rem 0;font-size:.84rem;color:#1e4830;line-height:1.85;text-align:left;">
+      <div style="font-weight:700;color:#2a6840;font-size:.87rem;margin-bottom:.3rem;">🌹 ความหมายของดอกไม้</div>
+      🌹 กุหลาบแดง — รักที่ลึกและจริงที่สุดที่เค้ามีให้ผัก<br>
+      🤍 กุหลาบขาว — การเริ่มต้นใหม่ ใสสะอาด ไม่มีอะไรซ่อนไว้<br>
+      <span style="margin-top:.4rem;display:block;font-weight:600;color:#2a6840;">เค้าอยากมอบทั้งสองอย่างนี้ให้ผักเสมอ</span>
+    </div>
+
+    <!-- heart reveal box -->
+    <div id="heartReveal" onclick="toggleHeartReveal()">
+      <div style="font-size:1.8rem;animation:hbeat 1.2s ease-in-out infinite;display:inline-block;">💗</div>
+      <div style="font-size:.85rem;color:var(--rose);margin-top:.2rem;font-weight:600;">แตะเพื่อเห็นว่าเค้ารักผักแค่ไหน</div>
+    </div>
+    <div id="reasonBox">
+      <span class="reason-title">เหตุผลที่เค้าอยากให้ผักกลับมา</span>
+      เพราะเค้าไม่เคยรู้สึกแบบนี้กับใครมาก่อน<br>
+      เพราะความรักของผักทำให้เค้าเป็นคนที่ดีขึ้น<br>
+      เพราะทุกวันที่ผ่านไป เค้าแค่อยากเล่าให้ผักฟัง<br>
+      เพราะผักคือคนเดียวที่เค้าอยากตื่นมาเจอทุกเช้า<br>
+      <span style="color:var(--rose);font-weight:600;display:block;margin-top:.4rem;">และเพราะผักสมควรได้รับความรักที่ดีที่สุด — แบบที่เค้าพร้อมให้แล้ว</span>
+    </div>
+
+    <!-- memory reveal -->
+    <div style="margin:.5rem 0;">
+      <button onclick="revealMemory()" id="memBtn" style="background:white;border:2px dashed #f5b8c8;border-radius:999px;padding:.55rem 1.5rem;font-size:.84rem;color:var(--rose);font-family:'Itim',sans-serif;cursor:pointer;width:100%;transition:all .2s;">
+        🌸 เปิดความทรงจำของเค้า
+      </button>
+      <div id="memoryBox"></div>
+    </div>
+
+    <!-- pinky promise -->
+    <div id="pinkyBox">
+      <div style="font-size:.76rem;color:#9060a0;margin-bottom:.3rem;letter-spacing:.04em;">🤞 สัญญาใจ</div>
+      <div style="font-size:.88rem;color:#5a2060;line-height:1.8;">
+        วันนี้เค้าขอสัญญากับผัก<br>
+        ว่าจะรักผักคนเดียว ทุกวัน ไม่มีวันเปลี่ยน
+      </div>
+      <div id="pinkyHands" style="font-size:2rem;margin:.4rem 0;cursor:pointer;transition:font-size .15s;" onclick="pinkyPulse()" title="กดเพื่อยืนยัน">🤞</div>
+      <div id="pinkyConfirm" style="display:none;font-size:.78rem;color:#b060c0;animation:popIn .3s ease;">✅ รับสัญญาแล้ว! เค้าจะรักษามันตลอดไป 💜</div>
+    </div>
+
+    <!-- love counter -->
+    <div class="counter-pill">
+      <span style="animation:hbeat 1.2s ease-in-out infinite;display:inline-block;">💗</span>
+      <span style="color:#8a2040;font-weight:600;">เจอยู่กับผักมา</span>
+      <span class="num" id="loveCounter">0</span>
+      <span style="color:#8a2040;font-weight:600;">วัน</span>
+    </div>
+    <div style="font-size:.73rem;color:#d0a0b0;margin-bottom:.6rem;">(13 ม.ค. – 8 พ.ค. 2568)</div>
+
+    <button class="btn-yes" onclick="restart()" style="font-size:.85rem;padding:.65rem 1.6rem;margin-top:.4rem;">เริ่มใหม่อีกครั้ง 🔄</button>
+    <p style="font-size:.7rem;color:#e0b0c0;margin-top:.8rem;">🌹 เจรักผักมากกว่าที่คำพูดจะบอกได้ 🤍</p>
+  </div>
+</div>
+
+<script>
+/* ══ bg canvas soft gradient blobs ══ */
+(function(){
+  const c=document.getElementById('bgCanvas');
+  c.width=window.innerWidth; c.height=window.innerHeight;
+  const ctx=c.getContext('2d');
+  const blobs=[
+    {x:.15,y:.2,r:.35,c1:'#ffd0e0',c2:'transparent'},
+    {x:.85,y:.15,r:.3,c1:'#ffd8f0',c2:'transparent'},
+    {x:.1,y:.8,r:.3,c1:'#e8f5e0',c2:'transparent'},
+    {x:.9,y:.85,r:.28,c1:'#e0e8ff',c2:'transparent'},
+  ];
+  blobs.forEach(b=>{
+    const g=ctx.createRadialGradient(b.x*c.width,b.y*c.height,0,b.x*c.width,b.y*c.height,b.r*Math.max(c.width,c.height));
+    g.addColorStop(0,b.c1); g.addColorStop(1,b.c2);
+    ctx.fillStyle=g; ctx.fillRect(0,0,c.width,c.height);
+  });
+  window.addEventListener('resize',()=>{ c.width=window.innerWidth; c.height=window.innerHeight; });
+})();
+
+/* ══ cursor ══ */
+const cursEl=document.getElementById('cursor');
+document.addEventListener('mousemove',e=>{
+  cursEl.style.left=e.clientX+'px'; cursEl.style.top=e.clientY+'px';
+});
+
+/* ══ float layer ══ */
+const floatItems=['🎀','💕','💗','🌸','✨','🩷','💝','🤍','🌹','✿'];
+const flLayer=document.getElementById('floatLayer');
+for(let i=0;i<20;i++){
+  const el=document.createElement('span');
+  el.className='flt';
+  el.textContent=floatItems[i%floatItems.length];
+  el.style.cssText=`left:${Math.random()*100}vw;bottom:-3rem;animation-delay:${Math.random()*10}s;animation-duration:${8+Math.random()*7}s;font-size:${.6+Math.random()*.9}rem;`;
+  flLayer.appendChild(el);
+}
+
+/* ══ waveform bars ══ */
+const wf=document.getElementById('waveform');
+if(wf){
+  const heights=[8,14,20,12,24,16,8,18,22,10,16,20,12,8,18,14,22,10,16,12];
+  heights.forEach(h=>{
+    const b=document.createElement('div');
+    b.className='wave-bar';
+    b.style.height=h+'px';
+    wf.appendChild(b);
+  });
+}
+
+/* ══ voice note toggle ══ */
+let voicePlaying=false,voiceTimer=null;
+function toggleVoice(el){
+  voicePlaying=!voicePlaying;
+  el.classList.toggle('playing',voicePlaying);
+  document.getElementById('playBtn').textContent=voicePlaying?'⏸':'▶';
+  const vt=document.getElementById('voiceText');
+  if(voicePlaying){
+    vt.style.display='block'; vt.style.animation='popIn .4s ease';
+    voiceTimer=setTimeout(()=>{
+      voicePlaying=false;
+      el.classList.remove('playing');
+      document.getElementById('playBtn').textContent='▶';
+    },4200);
+  } else {
+    clearTimeout(voiceTimer); vt.style.display='none';
+  }
+}
+
+/* ══ love cards reveal ══ */
+function revealLove(card){
+  const front=card.querySelector('.card-front');
+  const back=card.querySelector('.card-back');
+  if(back.style.display==='none'){
+    front.style.display='none';
+    back.style.display='block';
+    card.style.borderColor='#e84060';
+    burstItems(['💕','🌹','✨'],
+      card.getBoundingClientRect().left+card.getBoundingClientRect().width/2,
+      card.getBoundingClientRect().top+20, 6);
+  }
+}
+
+/* ══ nav ══ */
+let cur=1;
+function goPage(n){
+  const prev=cur==='final'?'page-final':'page-'+cur;
+  document.getElementById(prev).classList.remove('active');
+  document.getElementById('page-'+n).classList.add('active');
+  cur=n; window.scrollTo(0,0);
+}
+function goFinal(){
+  const prev='page-'+cur;
+  document.getElementById(prev).classList.remove('active');
+  document.getElementById('page-final').classList.add('active');
+  cur='final';
+  launchConfetti();
+  setTimeout(startRoses,600);
+  setTimeout(startTypewriter,300);
+  setTimeout(animateCounter,500);
+  window.scrollTo(0,0);
+}
+function restart(){
+  stopRoses();
+  document.getElementById('page-final').classList.remove('active');
+  document.getElementById('page-1').classList.add('active');
+  cur=1;
+  document.getElementById('memoryBox').style.display='none';
+  document.getElementById('pinkyConfirm').style.display='none';
+  document.getElementById('pinkyHands').textContent='🤞';
+  pinkyDone=false; memIdx=0;
+  document.getElementById('memBtn').textContent='🌸 เปิดความทรงจำของเค้า';
+  document.getElementById('reasonBox').style.display='none';
+  document.querySelectorAll('.btn-no').forEach(b=>{
+    b.style.position=''; b.style.top=''; b.style.left='';
+    b.textContent='ไม่อยากอ่าน';
+  });
+}
+
+/* ══ running no button ══ */
+const noMsgs=['อย่าเพิ่งนะ 🥺','โปรดเถอะ...','ไม่นะ!! 😭','ผักกลับมาเถอะ','หยุดก่อนน!','เค้าขอนะ 🙏','อย่าหนีเลย..','เค้ารักผักนะ'];
+let runCount=0;
+function runAway(btn){
+  const vw=window.innerWidth,vh=window.innerHeight,bw=btn.offsetWidth||130,bh=btn.offsetHeight||44;
+  let nx,ny;
+  if(btn.style.position==='fixed'){
+    nx=parseFloat(btn.style.left)||vw/2;
+    ny=parseFloat(btn.style.top)||vh/2;
+  } else {
+    const r=btn.getBoundingClientRect(); nx=r.left; ny=r.top;
+    btn.style.position='fixed'; btn.style.zIndex='9999';
+  }
+  nx+=(Math.random()<.5?-1:1)*(90+Math.random()*140);
+  ny+=(Math.random()<.5?-1:1)*(60+Math.random()*120);
+  btn.style.left=Math.max(5,Math.min(vw-bw-5,nx))+'px';
+  btn.style.top=Math.max(5,Math.min(vh-bh-5,ny))+'px';
+  runCount++;
+  if(runCount%2===0) btn.textContent=noMsgs[Math.floor(Math.random()*noMsgs.length)];
+}
+
+/* ══ confetti ══ */
+function launchConfetti(){
+  const items=['🌹','🤍','🌸','💗','🎀','✨','💕'];
+  const colors=['#f87090','#ffb8cc','#ffffff','#e84060','#ffd8e8','#e8f8e8'];
+  for(let i=0;i<150;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      const isEmoji=Math.random()<.4;
+      if(isEmoji){
+        el.textContent=items[Math.floor(Math.random()*items.length)];
+        el.style.cssText=`position:fixed;z-index:9999;pointer-events:none;font-size:${10+Math.random()*14}px;left:${5+Math.random()*90}vw;top:-30px;animation:fall ${1.4+Math.random()*2}s linear forwards`;
+      } else {
+        const sz=3+Math.random()*8;
+        el.style.cssText=`position:fixed;z-index:9999;pointer-events:none;width:${sz}px;height:${sz}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${5+Math.random()*90}vw;top:-10px;border-radius:${Math.random()<.4?'50%':'3px'};animation:fall ${1+Math.random()*2.2}s linear forwards`;
+      }
+      document.body.appendChild(el);
+      el.addEventListener('animationend',()=>el.remove());
+    },i*12);
+  }
+}
+
+/* ══ rose canvas ══ */
+let roseRAF=null;
+function startRoses(){
+  const canvas=document.getElementById('roseCanvas');
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+  const ctx=canvas.getContext('2d');
+  const pool=[];
+  const emojis=['🌹','🤍','🌸','🌷','💗'];
+  function spawn(){
+    const isPetal=Math.random()<.45;
+    pool.push({
+      x:Math.random()*canvas.width, y:-40,
+      size: isPetal?6+Math.random()*10:12+Math.random()*14,
+      speed:.4+Math.random()*.9,
+      drift:(Math.random()-.5)*.7,
+      rot:Math.random()*Math.PI*2,
+      rs:(Math.random()-.5)*.04,
+      e: isPetal?null:emojis[Math.floor(Math.random()*emojis.length)],
+      isPetal, op:.3+Math.random()*.5,
+      swS:.02+Math.random()*.03, swT:Math.random()*Math.PI*2,
+    });
+  }
+  let tick=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    tick++;
+    if(tick%50===0) spawn();
+    for(let i=pool.length-1;i>=0;i--){
+      const r=pool[i];
+      r.y+=r.speed; r.swT+=r.swS;
+      r.x+=r.drift+Math.sin(r.swT)*r.size*.025;
+      r.rot+=r.rs;
+      if(r.y>canvas.height+50){pool.splice(i,1);continue;}
+      ctx.save();
+      ctx.globalAlpha=r.op;
+      ctx.translate(r.x,r.y);
+      ctx.rotate(r.rot);
+      if(r.isPetal){
+        ctx.beginPath();
+        ctx.ellipse(0,0,r.size*.4,r.size*.65,0,0,Math.PI*2);
+        const g=ctx.createRadialGradient(0,-r.size*.2,0,0,0,r.size*.65);
+        g.addColorStop(0,'rgba(255,230,240,.9)');
+        g.addColorStop(1,'rgba(255,200,220,.5)');
+        ctx.fillStyle=g; ctx.fill();
+        ctx.strokeStyle='rgba(240,190,210,.5)';
+        ctx.lineWidth=.6; ctx.stroke();
+      } else {
+        ctx.font=r.size+'px serif';
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(r.e,0,0);
+      }
+      ctx.restore();
+    }
+    roseRAF=requestAnimationFrame(draw);
+  }
+  for(let i=0;i<15;i++) setTimeout(spawn,i*80);
+  draw();
+}
+function stopRoses(){
+  if(roseRAF){cancelAnimationFrame(roseRAF);roseRAF=null;}
+  const c=document.getElementById('roseCanvas');
+  if(c) c.getContext('2d').clearRect(0,0,c.width,c.height);
+}
+window.addEventListener('resize',()=>{
+  const c=document.getElementById('roseCanvas');
+  if(c&&roseRAF){c.width=window.innerWidth;c.height=window.innerHeight;}
+});
+
+/* ══ typewriter ══ */
+const twFull='ผัก… ที่เค้าทำสิ่งนี้ขึ้นมา เพราะเค้าอยากให้ผักรู้ว่าเค้าจริงจัง ไม่ใช่แค่คำขอโทษ แต่คือการบอกว่า "ผักคือคนที่เค้าเลือก" ถ้าผักให้โอกาสเค้าอีกครั้ง เค้าสัญญาว่าจะทำทุกวันให้คุ้มค่ากับความไว้ใจที่ผักมอบให้ 🤍';
+let twIdx=0,twTimer=null;
+function startTypewriter(){
+  const el=document.getElementById('typewriter');
+  if(!el) return;
+  el.textContent=''; twIdx=0; clearInterval(twTimer);
+  twTimer=setInterval(()=>{
+    if(twIdx<twFull.length) el.textContent+=twFull[twIdx++];
+    else clearInterval(twTimer);
+  },35);
+}
+
+/* ══ counter ══ */
+function animateCounter(){
+  const el=document.getElementById('loveCounter');
+  if(!el) return;
+  const target=115; let n=0;
+  const t=setInterval(()=>{
+    n=Math.min(n+3,target); el.textContent=n;
+    if(n>=target) clearInterval(t);
+  },20);
+}
+
+/* ══ memory ══ */
+const memories=[
+  '🌙 วันที่เราคุยกันดึก ๆ แล้วผากหัวเราะเสียงดัง เค้าแอบยิ้มตามแบบที่ผักไม่รู้ เพราะมันทำให้เค้ารู้สึกว่าชีวิตมันดีมากจริง ๆ',
+  '🍜 วันที่เจอกันครั้งแรก ผักสวยมากจนเค้าตื่นเต้นแทบพูดไม่ออก แต่ผักทำให้เค้ารู้สึกสบายใจได้เร็วมาก นั่นคือวันที่เค้ารู้ว่าผักพิเศษมาก',
+  '🌅 เช้าวันหนึ่งที่ผักส่งข้อความมาก่อนใคร เค้าตื่นมาเห็นแล้วก็แค่นอนยิ้มอยู่คนเดียวนาน เพราะรู้ว่าผักคิดถึงเค้า',
+  '🎮 ตอนเล่นเกมด้วยกัน ผักสนุกมากจนเสียงหัวเราะมันดังมาก เค้าแพ้ก็ไม่สนใจเลย เพราะแค่ได้ยินเสียงผักก็มีความสุขแล้ว',
+];
+let memIdx=0;
+function revealMemory(){
+  const box=document.getElementById('memoryBox');
+  box.style.display='block';
+  box.textContent=memories[memIdx%memories.length];
+  box.style.animation='none'; void box.offsetWidth; box.style.animation='popIn .4s cubic-bezier(.34,1.56,.64,1)';
+  memIdx++;
+  document.getElementById('memBtn').textContent=
+    memIdx<memories.length ? '🌸 ดูความทรงจำถัดไป →' : '🌸 เริ่มต้นจากความทรงจำแรก ↩';
+  if(memIdx>=memories.length) memIdx=0;
+}
+
+/* ══ heart reveal ══ */
+let heartOpen=false;
+function toggleHeartReveal(){
+  heartOpen=!heartOpen;
+  const rb=document.getElementById('reasonBox');
+  rb.style.display=heartOpen?'block':'none';
+  if(heartOpen){
+    burstItems(['💗','🌹','💕','✨'],
+      window.innerWidth/2, document.getElementById('heartReveal').getBoundingClientRect().top+20, 12);
+  }
+}
+
+/* ══ pinky ══ */
+let pinkyDone=false;
+function pinkyPulse(){
+  if(pinkyDone) return;
+  const hands=document.getElementById('pinkyHands');
+  hands.style.fontSize='2.8rem';
+  setTimeout(()=>{ hands.style.fontSize='2rem'; },200);
+  burstItems(['🌹','🤍','💕','✨','🎀'],
+    hands.getBoundingClientRect().left+hands.getBoundingClientRect().width/2,
+    hands.getBoundingClientRect().top+hands.getBoundingClientRect().height/2, 14);
+  setTimeout(()=>{
+    document.getElementById('pinkyConfirm').style.display='block';
+    hands.textContent='🤝';
+    pinkyDone=true;
+  },400);
+}
+
+/* ══ kitty click ══ */
+function kittyClick(e){
+  burstItems(['💕','💗','🌹','🤍','✨','💝','🌸','🎀'],
+    e.clientX||window.innerWidth/2, e.clientY||window.innerHeight/2, 20);
+}
+
+/* ══ burst helper ══ */
+function burstItems(items,x,y,count){
+  for(let i=0;i<count;i++){
+    const el=document.createElement('div');
+    const angle=Math.random()*Math.PI*2;
+    const dist=40+Math.random()*90;
+    el.textContent=items[Math.floor(Math.random()*items.length)];
+    el.style.cssText=`position:fixed;z-index:99999;pointer-events:none;left:${x}px;top:${y}px;font-size:${10+Math.random()*13}px;transform:translate(-50%,-50%);animation:burst .9s ease-out forwards;--tx:${Math.cos(angle)*dist}px;--ty:${Math.sin(angle)*dist}px;`;
+    document.body.appendChild(el);
+    el.addEventListener('animationend',()=>el.remove());
+  }
+}
+
+/* ══ sparkle trail ══ */
+const trailColors=['#f87090','#ffd8e8','#ffffff','#f5c0d0','#e84060','#e8f8e8'];
+const trailShapes=['🌸','✦','🤍','·','✿','♡'];
+document.addEventListener('mousemove',e=>{
+  if(Math.random()>.38) return;
+  const el=document.createElement('div');
+  el.className='trail-em';
+  const useDot=Math.random()>.5;
+  if(useDot){
+    const sz=2+Math.random()*5;
+    el.style.cssText=`width:${sz}px;height:${sz}px;border-radius:50%;background:${trailColors[Math.floor(Math.random()*trailColors.length)]};left:${e.clientX-sz/2}px;top:${e.clientY-sz/2}px;`;
+  } else {
+    el.textContent=trailShapes[Math.floor(Math.random()*trailShapes.length)];
+    el.style.cssText=`font-size:${7+Math.random()*9}px;color:${trailColors[Math.floor(Math.random()*trailColors.length)]};left:${e.clientX}px;top:${e.clientY}px;`;
+  }
+  document.body.appendChild(el);
+  el.addEventListener('animationend',()=>el.remove());
+});
+
+document.addEventListener('touchmove',e=>{
+  const t=e.touches[0];
+  for(let i=0;i<3;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='trail-em';
+      el.textContent=['🌸','🤍','✨','💗'][Math.floor(Math.random()*4)];
+      const sz=9+Math.random()*9;
+      el.style.cssText=`font-size:${sz}px;left:${t.clientX+(Math.random()-.5)*22}px;top:${t.clientY+(Math.random()-.5)*22}px;`;
+      document.body.appendChild(el);
+      el.addEventListener('animationend',()=>el.remove());
+    },i*55);
+  }
+},{passive:true});
+</script>
+</body>
+</html>
